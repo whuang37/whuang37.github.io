@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
-import type { CSSProperties, ReactNode, RefObject } from "react"
+import type { CSSProperties, RefObject } from "react"
 import { ArrowDown, ArrowUp, Download, ExternalLink, Minus, Plus } from "lucide-react"
 import { getDocument, GlobalWorkerOptions, TextLayer } from "pdfjs-dist"
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist"
@@ -20,8 +20,6 @@ interface PdfDocumentProps {
   src: string
   title: string
   filename: string
-  section: string
-  menuControl: ReactNode
 }
 
 interface PdfPageProps {
@@ -170,7 +168,7 @@ function PdfPage({ pdf, number, width, aspectRatio, scrollRoot }: PdfPageProps) 
   )
 }
 
-export default function PdfDocument({ src, title, filename, section, menuControl }: PdfDocumentProps) {
+export default function PdfDocument({ src, title, filename }: PdfDocumentProps) {
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null)
   const [pageSize, setPageSize] = useState({ width: 612, height: 792 })
   const [zoom, setZoom] = useState<number | null>(null)
@@ -329,14 +327,12 @@ export default function PdfDocument({ src, title, filename, section, menuControl
     return () => viewport.removeEventListener("wheel", onWheel)
   }, [fitScale, pdf])
 
-  const buttonClass = "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 disabled:opacity-30 md:h-6 md:w-6"
+  const buttonClass = "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 disabled:opacity-30"
 
   return (
     <article aria-label={title} className="relative flex h-full min-h-0 flex-col">
-      <div ref={toolbarRef} role="toolbar" aria-label="PDF controls" className="relative z-20 grid shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] grid-rows-[56px] items-center gap-x-3 bg-background px-2 text-[11px] md:min-h-11 md:grid-rows-1 md:border-b md:border-border/50 md:px-4 md:py-2 md:text-xs">
-        <div className="col-start-1 row-start-1 md:hidden">{menuControl}</div>
-        <span className="col-start-2 row-start-1 text-center text-sm font-medium text-foreground md:hidden">{section}</span>
-        <div className="hidden items-center gap-0.5 whitespace-nowrap md:col-start-1 md:row-start-1 md:flex md:justify-self-start">
+      <div ref={toolbarRef} role="toolbar" aria-label="PDF controls" className="relative z-20 grid min-h-11 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] grid-rows-1 items-center gap-x-3 border-b border-border/50 bg-background px-4 py-2 text-xs">
+        <div className="col-start-1 row-start-1 flex items-center gap-0.5 justify-self-start whitespace-nowrap">
           <button type="button" onClick={() => goToPage(currentPage - 1)} disabled={!pdf || currentPage <= 1} className={buttonClass} aria-label="Previous page" title="Previous page">
             <ArrowUp className="h-3.5 w-3.5" />
           </button>
@@ -361,7 +357,7 @@ export default function PdfDocument({ src, title, filename, section, menuControl
           />
           <span className="ml-0.5 text-muted-foreground">of {pdf?.numPages ?? "—"} pages</span>
         </div>
-        <div className="col-start-2 row-start-1 hidden items-center justify-self-center gap-0.5 md:flex">
+        <div className="col-start-2 row-start-1 flex items-center justify-self-center gap-0.5">
           <button type="button" onClick={() => zoomTo(scale - 0.25)} disabled={!pdf || scale <= 0.25} className={buttonClass} aria-label="Zoom out" title="Zoom out">
             <Minus className="h-3.5 w-3.5" />
           </button>
@@ -372,10 +368,10 @@ export default function PdfDocument({ src, title, filename, section, menuControl
         </div>
         <div className="col-start-3 row-start-1 flex items-center justify-self-end gap-0.5">
           <a href={src} target="_blank" rel="noopener noreferrer" className={buttonClass} aria-label="Open PDF in new window" title="Open in new window">
-            <ExternalLink className="h-6 w-6 md:h-3.5 md:w-3.5" />
+            <ExternalLink className="h-3.5 w-3.5" />
           </a>
           <a href={src} download={filename} className={buttonClass} aria-label="Download PDF" title="Download">
-            <Download className="h-6 w-6 md:h-3.5 md:w-3.5" />
+            <Download className="h-3.5 w-3.5" />
           </a>
         </div>
       </div>
@@ -385,7 +381,7 @@ export default function PdfDocument({ src, title, filename, section, menuControl
         </div>
       )}
       <ScrollArea className="min-h-0 flex-1" viewportRef={viewportRef} viewportClassName="[overflow-anchor:none]" label={`${title} pages`} horizontal={zoom !== null}>
-        <div ref={pagesRef} className="mx-auto box-content flex flex-col gap-4 px-8 pb-8 [--pdf-page-gutter:4rem] md:px-16 md:pb-16 md:[--pdf-page-gutter:8rem]" style={{ width: pageWidth, maxWidth: zoom === null ? "calc(100% - var(--pdf-page-gutter))" : undefined }}>
+        <div ref={pagesRef} className="mx-auto box-content flex flex-col gap-4 px-16 pb-16 [--pdf-page-gutter:8rem]" style={{ width: pageWidth, maxWidth: zoom === null ? "calc(100% - var(--pdf-page-gutter))" : undefined }}>
           {pdf && size.width > 0 && Array.from({ length: pdf.numPages }, (_, index) => (
             <PdfPage key={index + 1} pdf={pdf} number={index + 1} width={pageWidth} aspectRatio={pageSize.width / pageSize.height} scrollRoot={viewportRef} />
           ))}

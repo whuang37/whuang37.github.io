@@ -28,5 +28,5 @@ export function PublicationReader({ slug, menuControl }: PublicationReaderProps)
     return <p className="text-muted-foreground">PDF not found for this publication.</p>
   }
 
-  return <PdfReader src={pdfUrl} title={publication.title} filename={`${publication.slug}.pdf`} section="Publications" menuControl={menuControl} />
+  return <PdfReader src={pdfUrl} title={publication.title} filename={`${publication.slug}.pdf`} menuControl={menuControl} />
 }

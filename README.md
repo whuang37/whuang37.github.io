@@ -131,7 +131,7 @@ Optimized assets are cached in `.tmp/optimized-images` and `.tmp/optimized-pdfs`
 
 Commit source files only. The `dist/` folder is ignored by Git. GitHub Actions builds it and deploys the result to GitHub Pages.
 
-Desktop and mobile render PDFs with PDF.js in a continuous scroll, with zoom and a download button. PDF downloads use readable filenames without build hashes.
+Desktop layouts render PDFs with PDF.js in a continuous scroll, with zoom and a download button. Mobile layouts show the document title and a Download PDF button.
 
 ## Tech Stack
 

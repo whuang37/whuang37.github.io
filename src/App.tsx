@@ -174,7 +174,7 @@ export default function PersonalWebsite() {
         </main>
       ) : activeTab === "cv" ? (
         <ContentPanel document>
-          <PdfReader src="/CV_WilliamHuang.pdf" title="William Huang — Curriculum Vitae" filename="William-Huang-CV.pdf" section="Curriculum Vitae" menuControl={menuControl} />
+          <PdfReader src="/CV_WilliamHuang.pdf" title="Curriculum Vitae" filename="William-Huang-CV.pdf" menuControl={menuControl} />
         </ContentPanel>
       ) : selectedPhoto ? (
         <ContentPanel key={selectedPhoto} menuControl={menuControl}>

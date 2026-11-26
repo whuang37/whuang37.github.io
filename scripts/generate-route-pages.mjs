@@ -36,7 +36,7 @@ function staticContent(route, title, description) {
   }
 
   if (route === "cv") {
-    return `<main class="h-screen px-6 py-16">${nav}<h1>Curriculum Vitae</h1><iframe src="/CV_WilliamHuang.pdf#pagemode=none&amp;navpanes=0&amp;toolbar=1" title="William Huang — Curriculum Vitae" class="h-full w-full border-0"></iframe></main>`
+    return `<main class="mx-auto max-w-3xl px-6 py-16">${nav}<h1>Curriculum Vitae</h1><p><a href="/CV_WilliamHuang.pdf" download="William-Huang-CV.pdf" class="underline">Download PDF</a></p></main>`
   }
 
   const [section, slug] = route.split("/")
