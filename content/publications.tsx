@@ -20,6 +20,18 @@ export interface Publication {
 
 export const publications: Publication[] = [
   {
+    "slug": "biondi-body-morphologies",
+    "title": "Individual and Alzheimer’s disease-related differences in Biondi body amyloid 3-D morphologies in human choroid plexus epithelial cells",
+    "authors": "Michael J. Neel, Todd J. Soo, Irene Nguyen, Natarsha Vukalovich, William Huang, Sam Ghahremani, Kimia Keshvardoost, Shuhao Chen, Zohaer Muttalib, Seongjoon Won, Sara Khan, Michael Phelan, Brett A. Johnson, Edwin S. Monuki",
+    "proceeding": "bioRxiv preprint",
+    "year": 2026,
+    "links": {
+      "biorxiv": "https://www.biorxiv.org/content/10.64898/2026.12.02.770912v1"
+    },
+    "hasPdf": true,
+    "pdfPath": "/content/pdfs/publications/biondi-body-morphologies.pdf"
+  },
+  {
     "slug": "biondi-body",
     "title": "Midlife nonlinearities across scale in Biondi body amyloid formation in the human choroid plexus",
     "authors": "Michael J. Neel, Natarsha Vukalovich, Parastou Porahang, Chenyu Zhao, William Huang, Sam Ghahremani, Andy Lin, Olivia Sandhu, Binh Nguyen, Kasra Pejhanfar, Erfan Zolfaghari, Eunice Shin, Carol A. Church, Joni L. Ricks-Oddie, John M. Ringman, Samuel Guzman, Peter D. Chang, Brett A. Johnson, Edwin S. Monuki",
@@ -38,7 +50,6 @@ export const publications: Publication[] = [
     "proceeding": "bioRxiv preprint",
     "year": 2026,
     "links": {
-      "doi": "https://doi.org/10.64898/2026.11.12.766290",
       "biorxiv": "https://www.biorxiv.org/content/10.64898/2026.11.12.766290v1"
     },
     "hasPdf": true,
