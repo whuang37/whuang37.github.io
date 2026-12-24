@@ -54,7 +54,7 @@ export function Sidebar({ activeTab, mobileMenuOpen, onClose }: SidebarProps) {
             key={tab}
             href={tab === "about" ? "/" : `/${tab}/`}
             aria-current={activeTab === tab ? "page" : undefined}
-            className="py-1 text-left text-xs uppercase tracking-widest text-foreground/40 transition-colors hover:text-foreground/70"
+            className="py-1 text-left text-xs uppercase tracking-widest text-foreground/40 transition-colors hover:text-foreground/70 aria-[current=page]:text-foreground"
           >
             {tab === "cv" ? "Curriculum Vitae" : tab.charAt(0).toUpperCase() + tab.slice(1)}
           </a>

@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { publications } from "@/content/publications"
 
 const linkLabels: Record<string, string> = {
@@ -9,31 +10,71 @@ const linkLabels: Record<string, string> = {
   website: "Website",
 }
 
-function groupPublicationsByYear() {
-  const grouped = new Map<string, typeof publications>()
+const types = ["All", "Published", "Preprints"] as const
+type Filters = { type: (typeof types)[number]; year: string }
 
-  for (const publication of publications) {
-    const key = publication.year ? String(publication.year) : "Unknown"
-    if (!grouped.has(key)) grouped.set(key, [])
-    grouped.get(key)!.push(publication)
-  }
-
-  return Array.from(grouped.entries()).sort((a, b) => {
-    if (a[0] === "Unknown" && b[0] === "Unknown") return 0
-    if (a[0] === "Unknown") return 1
-    if (b[0] === "Unknown") return -1
-    return Number(b[0]) - Number(a[0])
-  })
-}
+const papers = publications.map((paper) => ({
+  ...paper,
+  year: String(paper.year ?? "Unknown"),
+  type: /\bpreprint\b/i.test(paper.proceeding) ? "Preprints" : "Published",
+}))
+const years = Array.from(new Set(papers.map((paper) => paper.year)))
 
 export function PublicationsList() {
-  const groupedPublications = groupPublicationsByYear()
+  const [filters, setFilters] = useState<Filters>(() =>
+    window.history.state?.publicationFilters ?? { type: "All", year: "" }
+  )
+
+  function updateFilters(next: Filters) {
+    window.history.replaceState({ ...window.history.state, publicationFilters: next }, "")
+    setFilters(next)
+  }
+
+  const byYear = filters.year ? papers.filter((paper) => paper.year === filters.year) : papers
+  const visible = filters.type === "All" ? byYear : byYear.filter((paper) => paper.type === filters.type)
+  const groupedPublications = years
+    .map((year) => ({ year, entries: visible.filter((paper) => paper.year === year) }))
+    .filter(({ entries }) => entries.length > 0)
 
   return (
     <section className="space-y-8 pb-8">
-      <h1 className="text-4xl font-serif">Publications</h1>
+      <header>
+        <h1 className="text-4xl font-serif">Publications</h1>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm">
+          <div role="group" aria-label="Publication type" className="flex flex-wrap gap-x-4 sm:gap-x-6">
+            {types.map((type) => (
+              <button
+                key={type}
+                type="button"
+                aria-pressed={filters.type === type}
+                onClick={() => updateFilters({ ...filters, type })}
+                className="cursor-pointer border-b border-transparent py-2 text-muted-foreground hover:text-foreground aria-pressed:border-current aria-pressed:text-foreground"
+              >
+                {type} <span className="text-xs text-muted-foreground">({type === "All" ? byYear.length : byYear.filter((paper) => paper.type === type).length})</span>
+              </button>
+            ))}
+          </div>
+          <select
+            aria-label="Publication year"
+            value={filters.year}
+            onChange={(event) => updateFilters({ ...filters, year: event.target.value })}
+            className="cursor-pointer bg-background py-2 text-muted-foreground hover:text-foreground"
+          >
+            <option value="">All years</option>
+            {years.map((year) => <option key={year}>{year}</option>)}
+          </select>
+        </div>
+      </header>
       <div className="space-y-8">
-        {groupedPublications.map(([year, entries]) => (
+        {visible.length === 0 && (
+          <p role="status" className="text-sm text-muted-foreground">
+            No matching publications.{" "}
+            <button type="button" className="cursor-pointer underline underline-offset-4" onClick={() => updateFilters({ type: "All", year: "" })}>
+              Clear filters
+            </button>
+          </p>
+        )}
+        {groupedPublications.map(({ year, entries }) => (
           <div key={year} className="min-w-0">
             <h2 className="mb-4 text-xs uppercase tracking-widest text-muted-foreground">{year}</h2>
             <ol className="space-y-8">
