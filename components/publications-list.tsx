@@ -1,10 +1,4 @@
 import { publications } from "@/content/publications"
-import { cn } from "@/lib/utils"
-import { ListPaneLayout } from "./list-pane-layout"
-
-interface PublicationsListProps {
-  selectedPublication: string | null
-}
 
 const linkLabels: Record<string, string> = {
   doi: "DOI",
@@ -32,52 +26,31 @@ function groupPublicationsByYear() {
   })
 }
 
-export function PublicationsList({
-  selectedPublication,
-}: PublicationsListProps) {
+export function PublicationsList() {
   const groupedPublications = groupPublicationsByYear()
 
   return (
-    <ListPaneLayout
-      header={<h1 className="text-4xl font-serif">Publications</h1>}
-    >
-      <div className="space-y-8 pb-2 pr-2">
+    <section className="space-y-8 pb-8">
+      <h1 className="text-4xl font-serif">Publications</h1>
+      <div className="space-y-8">
         {groupedPublications.map(([year, entries]) => (
           <div key={year} className="min-w-0">
             <h2 className="mb-4 text-xs uppercase tracking-widest text-muted-foreground">{year}</h2>
             <ol className="space-y-8">
               {entries.map((publication) => {
                 const links = Object.entries(publication.links).filter(([, url]) => Boolean(url))
-                const isSelected = selectedPublication === publication.slug
 
                 return (
-                  <li key={publication.slug} className="relative min-w-0 text-foreground">
+                  <li key={publication.slug} className="min-w-0 text-foreground">
                     <a
                       href={`/publications/${publication.slug}/`}
-                      className="group relative block w-full min-w-0 cursor-pointer space-y-1 py-1 text-left transition-colors"
+                      draggable={false}
+                      className="group block space-y-1 py-1 select-text [overflow-wrap:anywhere]"
                     >
-                      <span
-                        className={cn(
-                          "pointer-events-none absolute -left-4 top-1 text-sm leading-6 text-[oklch(0.42_0.18_25)] transition-opacity",
-                          isSelected ? "opacity-100" : "opacity-0",
-                        )}
-                      >
-                        &gt;
-                      </span>
-                      <div className="flex min-w-0 items-start gap-2">
-                        <div
-                          className={cn(
-                            "min-w-0 break-words text-base font-medium text-foreground opacity-100 transition-opacity [overflow-wrap:anywhere] group-hover:opacity-45",
-                            isSelected && "group-hover:opacity-65",
-                          )}
-                        >
-                          {publication.title}
-                        </div>
-                        <span className="shrink-0 text-sm text-muted-foreground transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
-                          ↗
-                        </span>
-                      </div>
-                      <p className="break-words text-xs text-muted-foreground transition-opacity [overflow-wrap:anywhere] group-hover:opacity-70">
+                      <h3 className="text-base font-medium transition-opacity group-hover:opacity-45">
+                        {publication.title}
+                      </h3>
+                      <p className="break-words text-xs text-muted-foreground transition-opacity group-hover:opacity-70">
                         {publication.authors.split(", ").map((author, index) => (
                           <span key={author}>
                             {index > 0 && ", "}
@@ -85,7 +58,7 @@ export function PublicationsList({
                           </span>
                         ))}
                       </p>
-                      <p className="break-words text-xs italic text-muted-foreground transition-opacity [overflow-wrap:anywhere] group-hover:opacity-70">
+                      <p className="break-words text-xs italic text-muted-foreground transition-opacity group-hover:opacity-70">
                         {publication.proceeding || "Proceeding not specified"}
                       </p>
                     </a>
@@ -111,6 +84,6 @@ export function PublicationsList({
           </div>
         ))}
       </div>
-    </ListPaneLayout>
+    </section>
   )
 }

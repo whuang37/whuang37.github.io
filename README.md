@@ -1,10 +1,10 @@
 # Cozy website template
 
-Personal website template with collapsible list drawers & MDX content management.
+Personal website template with full-page publication and photography lists & MDX content management.
 
 ## Features
 
-- **List Drawers**: Use the sidebar to browse publications and photography in a drawer above the current page
+- Browse publications and photography on dedicated pages
 - **Decorative Ribbon**: Book-inspired ribbon bookmark detail
 - **Mobile Responsive**: Seamless hamburger menu for mobile devices
 - **MDX Content System**: Write notes and book reviews in Markdown with frontmatter metadata
@@ -139,7 +139,7 @@ Desktop layouts render PDFs with PDF.js in a continuous scroll, with zoom and a 
 - **Styling**: Tailwind CSS 4
 - **UI Components**: Radix UI primitives
 - **Content**: MDX with gray-matter
-- **Layout**: Full-width pages with overlay list drawers
+- **Layout**: Full-width pages with sidebar navigation
 - **TypeScript**: Full type safety
 
 ## License

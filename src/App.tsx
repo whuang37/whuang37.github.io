@@ -9,14 +9,11 @@ import { PhotographyReader } from "@/components/photography-reader"
 import { PublicationReader } from "@/components/publication-reader"
 import { ContentPanel } from "@/components/content-panel"
 import { PdfReader } from "@/components/pdf-reader"
-import { ListDrawer } from "@/components/list-drawer"
 import { ScrollArea } from "@/components/scroll-area"
 import { photography } from "@/content/photography"
 import { publications } from "@/content/publications"
-import { useDrawerInteraction } from "@/hooks/use-drawer-interaction"
 
 type Tab = "about" | "cv" | "publications" | "photography"
-const SIDEBAR_WIDTH = 200
 
 function getRoute(pathname: string): { tab: Tab; slug: string | null } | null {
   const parts = pathname.split("/").filter(Boolean)
@@ -41,19 +38,16 @@ export default function PersonalWebsite() {
   const selectedPhoto = route?.tab === "photography" ? route.slug : null
   const selectedPublication = route?.tab === "publications" ? route.slug : null
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const drawer = useDrawerInteraction(route && (route.tab === "publications" || route.tab === "photography") && !route.slug ? route.tab : null)
-  const swipeRef = useRef<{ x: number; y: number; time: number; menuOpen: boolean; drawerOpen: boolean } | null>(null)
+  const swipeRef = useRef<{ x: number; y: number; time: number; menuOpen: boolean } | null>(null)
 
   useEffect(() => {
     const onPopState = () => {
-      const nextRoute = getRoute(window.location.pathname)
       setPathname(window.location.pathname)
-      drawer.reset(nextRoute && (nextRoute.tab === "publications" || nextRoute.tab === "photography") && !nextRoute.slug ? nextRoute.tab : null)
       setMobileMenuOpen(false)
     }
     window.addEventListener("popstate", onPopState)
     return () => window.removeEventListener("popstate", onPopState)
-  }, [drawer.reset])
+  }, [])
 
   useEffect(() => {
     const item = route?.slug && (route.tab === "publications" ? publications : photography).find((entry) => entry.slug === route.slug)
@@ -85,13 +79,13 @@ export default function PersonalWebsite() {
     const url = new URL(anchor.href)
     if (url.origin !== window.location.origin || url.search || url.hash || !getRoute(url.pathname)) return
     event.preventDefault()
+    const selection = window.getSelection()
+    if (event.detail > 0 && selection && !selection.isCollapsed && selection.containsNode(anchor, true)) return
     if (url.pathname !== window.location.pathname) {
       window.history.pushState(null, "", url.pathname)
       setPathname(url.pathname)
     }
     setMobileMenuOpen(false)
-    const nextRoute = getRoute(url.pathname)
-    drawer.reset(nextRoute && (nextRoute.tab === "publications" || nextRoute.tab === "photography") && !nextRoute.slug ? nextRoute.tab : null)
   }
 
   function handleTouchStart(event: TouchEvent<HTMLDivElement>) {
@@ -99,13 +93,12 @@ export default function PersonalWebsite() {
     if (!window.matchMedia("(max-width: 767px)").matches || event.touches.length !== 1) return
     if (event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable='true']")) return
     const touch = event.touches[0]
-    if (!mobileMenuOpen && !drawer.tab && touch.clientX > 32) return
+    if (!mobileMenuOpen && touch.clientX > 32) return
     swipeRef.current = {
       x: touch.clientX,
       y: touch.clientY,
       time: performance.now(),
       menuOpen: mobileMenuOpen,
-      drawerOpen: drawer.tab !== null,
     }
   }
 
@@ -121,7 +114,6 @@ export default function PersonalWebsite() {
       setMobileMenuOpen(true)
     } else if (dx < 0) {
       if (start.menuOpen) setMobileMenuOpen(false)
-      else if (start.drawerOpen) drawer.close()
     }
   }
 
@@ -149,19 +141,8 @@ export default function PersonalWebsite() {
     >
       <Sidebar
         activeTab={activeTab}
-        width={SIDEBAR_WIDTH}
         mobileMenuOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
-        drawerTab={drawer.tab}
-        onOpenDrawer={drawer.hover.enter}
-        onCloseDrawer={drawer.hover.leave}
-        onEnterDrawerButtons={drawer.hover.retain}
-        onLeaveDrawerButtons={drawer.hover.leave}
-        onCancelDrawerOpen={drawer.hover.cancelEnter}
-        onToggleDrawer={(tab) => {
-          drawer.toggle(tab)
-          setMobileMenuOpen(false)
-        }}
       />
 
       {!route ? (
@@ -184,43 +165,16 @@ export default function PersonalWebsite() {
         <ContentPanel key={selectedPublication} document>
           <PublicationReader slug={selectedPublication} menuControl={menuControl} />
         </ContentPanel>
-      ) : activeTab !== "about" ? (
-        <main className="flex min-w-0 flex-1 flex-col">
-          {mobileHeader}
-          <div className="p-8 pt-14 md:p-16">
-            <h1 className="text-4xl font-serif">{activeTab === "publications" ? "Publications" : "Photography"}</h1>
-            <button type="button" onClick={() => drawer.open(activeTab)} className="mt-6 underline underline-offset-4">
-              Browse {activeTab}
-            </button>
-          </div>
-        </main>
       ) : (
-        <main className="flex h-dvh min-h-0 min-w-0 flex-1 flex-col">
+        <main key={activeTab} className="flex h-dvh min-h-0 min-w-0 flex-1 flex-col">
           {mobileHeader}
-          <ScrollArea className="min-h-0 flex-1" label="About">
+          <ScrollArea className="min-h-0 flex-1" label={activeTab}>
             <div className="flex min-h-full w-full max-w-3xl flex-col px-6 pt-14 pb-0 md:px-16 md:pt-16">
-              <AboutSection />
+              {activeTab === "publications" ? <PublicationsList /> : activeTab === "photography" ? <PhotographyList /> : <AboutSection />}
             </div>
           </ScrollArea>
         </main>
       )}
-
-      <ListDrawer
-        menuControl={menuControl}
-        sidebarWidth={SIDEBAR_WIDTH}
-        title={drawer.tab === "photography" ? "Photography" : "Publications"}
-        open={drawer.tab !== null}
-        onClose={drawer.close}
-        onHoverEnter={drawer.hover.retain}
-        onHoverLeave={drawer.hover.leave}
-        onHoverOutside={drawer.hover.leave}
-      >
-        {drawer.tab === "photography" ? (
-          <PhotographyList selectedPhoto={selectedPhoto} />
-        ) : (
-          <PublicationsList selectedPublication={selectedPublication} />
-        )}
-      </ListDrawer>
 
       {mobileMenuOpen && (
         <div className="fixed inset-0 bg-black/50 z-45 md:hidden" onClick={() => setMobileMenuOpen(false)} />

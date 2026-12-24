@@ -4,26 +4,6 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@keyframes drawer-open {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(0); }
-}
-
-@keyframes drawer-close {
-  from { transform: translateX(0); }
-  to { transform: translateX(-100%); }
-}
-
-@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  .list-drawer[data-state="open"] {
-    animation: drawer-open 150ms ease-out both;
-  }
-
-  .list-drawer[data-state="closed"] {
-    animation: drawer-close 150ms ease-in both;
-  }
-}
-
 .pdf-text-layer {
   --min-font-size: 1;
   --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));

@@ -102,7 +102,7 @@ const homeDescription = homeHtml.match(/<meta name="description" content="([^"]*
 if (!homeDescription) throw new Error("Home description not found in built HTML")
 fs.writeFileSync(indexHtml, withStaticContent(homeHtml, staticContent("", "", homeDescription)))
 
-const urls = ["/", ...routes.map((route) => `/${route}/`)]
+const urls = ["/", ...routes.map((route) => `/${route}/`), "/genxr-bench/"]
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${siteUrl}${url}</loc></url>`).join("\n")}\n</urlset>\n`
 fs.writeFileSync(path.join(distDir, "sitemap.xml"), sitemap)
 
